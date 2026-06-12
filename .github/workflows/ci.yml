@@ -18,6 +18,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: unit tests
+        shell: bash
         run: node --test test/*.test.js
       - name: benchmark determinism
         shell: bash
