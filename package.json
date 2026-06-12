@@ -1,0 +1,39 @@
+{
+  "name": "tokenforge",
+  "version": "0.1.0",
+  "description": "Find out where your Claude Code tokens actually go — exact spend and recoverable waste, measured from your local session logs. 100% local, zero dependencies.",
+  "type": "module",
+  "bin": {
+    "tokenforge": "bin/tokenforge.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "bench": "node benchmarks/run.js"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "tokens",
+    "cost",
+    "optimization",
+    "cli",
+    "anthropic",
+    "context",
+    "prompt-caching"
+  ],
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "author": "Ingrid Toulotte",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ingridtoulotte/tokenforge.git"
+  }
+}
