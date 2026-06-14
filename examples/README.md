@@ -1,7 +1,9 @@
 # Examples
 
-- `node ../benchmarks/run.js --render` — full dashboard on the synthetic
-  demo corpus (the README sample).
+- `tokenforge demo` — full dashboard on the built-in synthetic corpus, with
+  zero real logs needed (the README sample; same numbers as `benchmarks/run.js`).
+- `tokenforge demo --json | jq '.context'` — inspect the analyzer output shape
+  before pointing it at your own logs.
 - `tokenforge analyze --json | jq '.spend.cost'` — pipe the raw analyzer
   output into your own tooling.
 - `tokenforge rules > rules-draft.md` — review, trim, paste into CLAUDE.md.

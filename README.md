@@ -1,28 +1,43 @@
+<div align="center">
+
 # TokenForge
 
-### An X-ray machine for Claude Code token waste.
+### Find out where your Claude Code tokens actually go — and get the fix.
 
 [![CI](https://github.com/ingridtoulotte/tokenforge/actions/workflows/ci.yml/badge.svg)](https://github.com/ingridtoulotte/tokenforge/actions/workflows/ci.yml)
 ![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![100% local](https://img.shields.io/badge/data-100%25_local-blue)
 ![node](https://img.shields.io/badge/node-%E2%89%A518-blue)
 [![license: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-Claude Code already records **exactly where every token went** — in local logs almost nobody reads.
-TokenForge reads them and shows you:
+**Claude Code already records the exact token cost of every request — in local logs almost nobody reads.**
+TokenForge turns them into a spend breakdown, a ranked list of what's wasting tokens, and paste-ready fixes.
 
-- ✓ **exact token spend** — the same `usage` numbers the API billed, per model, per session
-- ✓ **what caused the waste** — long-context sessions, duplicate reads, retyped instructions
-- ✓ **how much is recoverable** — measured from *your* logs, never a marketing number
-- ✓ **the fix for each** — paste-ready CLAUDE.md rules, session handoffs, memory-file cleanup
+`100% local` · `zero dependencies` · `no API key` · `no telemetry` · `nothing leaves your machine`
 
-**100% local · zero dependencies · no API key · no telemetry · nothing leaves your machine**
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/analyze.svg" alt="tokenforge analyze — exact spend plus ranked waste signals, each with a fix" width="720">
+</div>
 
 ```bash
-git clone https://github.com/ingridtoulotte/tokenforge && cd tokenforge
-node bin/tokenforge.js analyze        # or: npm i -g . && tokenforge analyze
+# See it work in 10 seconds — no install, no API key, no config:
+npx github:ingridtoulotte/tokenforge demo       # ← sample data, runs anywhere
+npx github:ingridtoulotte/tokenforge analyze    # ← your own logs
 ```
 
-10 seconds to first report — the data is already on your disk.
+> The data is already on your disk. There is nothing to set up — `analyze` reads
+> `~/.claude/projects`, read-only, and prints the report above for *your* sessions.
+
+---
+
+## What you get
+
+- 💸 **Exact token spend** — the same `usage` numbers the API billed, per model, per session. Not an estimate.
+- 🔎 **What caused the waste** — long-context sessions, files read 200×, instructions you keep retyping.
+- 📉 **How much is recoverable** — measured from *your* logs, never a marketing number.
+- 🛠️ **The fix for each** — paste-ready CLAUDE.md rules, fresh-session handoffs, slimmer memory files.
 
 ```mermaid
 flowchart LR
@@ -34,58 +49,10 @@ flowchart LR
     D --> G["compress → leaner memory files"]
 ```
 
----
+## The thing that surprises everyone
 
-## What it looks like
-
-From the reproducible demo corpus (`node benchmarks/run.js --render` — identical
-numbers on every machine; run `tokenforge analyze` for *yours*):
-
-```
-┌───────────────────────────────────────────────┐
-│ TOKENFORGE ─ where your Claude Code tokens go │
-└───────────────────────────────────────────────┘
-
- SPEND (exact — from the usage records in your logs)
-
-  cache reads        32.4M  ████████████████████████     $12.00
-  cache writes        1.3M  ████████████············      $5.91
-  uncached input     67.9K  █·······················      $0.25
-  output            171.6K  ██████··················      $3.22
-  ─────────────── ────────                           ──────────
-  total              33.9M                               $21.37
-
- WASTE SIGNALS (≈ estimates — formulas in docs/methodology.md)
-
-  1. Long-context tail            ≈ 13.1M tokens  (≈ $4.83 in cache reads)
-     3 sessions kept working past 100.0K of context. Worst offenders:
-       ▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇████ peak 306.0K  demo-1
-     fix: /clear between unrelated tasks, /compact at natural breakpoints.
-
-  2. Duplicate file reads         ≈ 405.0K tokens
-       10× D:/demo/src/core.js  ≈ 135.0K · session demo-0
-     fix: the file is already in context after the first read.
-
-  3. Instructions you keep retyping   1 phrases, ≈ 100 tokens retyped
-        6× "Always answer in French and run the test suite before decl…"
-     fix: run `tokenforge rules` → paste into CLAUDE.md once.
-```
-
-<!-- screenshots (terminal capture pending — see docs/screenshots/README.md)
-![analyze dashboard](docs/screenshots/dashboard.png)
-*`tokenforge analyze` — exact spend + ranked waste signals*
-![session audit](docs/screenshots/audit.png)
-*`tokenforge audit` — context-growth sparkline for one session*
-![rules output](docs/screenshots/rules.png)
-*`tokenforge rules` — retyped instructions as a paste-ready CLAUDE.md block*
--->
-
----
-
-## Where the tokens actually go
-
-The shape that surprises everyone: **almost all tokens are cache reads** — the
-conversation history re-sent on every single request. Demo corpus breakdown:
+Almost all your tokens are **cache reads** — the conversation history re-sent on
+*every single request*. From the demo corpus:
 
 ```
 cache reads   ███████████████████████░  95.6%   32.4M
@@ -95,19 +62,9 @@ uncached in   ░░░░░░░░░░░░░░░░░░░░░░
 ```
 
 Caching makes re-sends ~10× cheaper — but a 300K-token context still costs real
-money (and rate-limit headroom) on **every request**. That's why context habits,
-not prompt wording, dominate the bill.
-
-## Measured results
-
-| Dataset | Sessions | Requests | Tokens analyzed | Waste flagged* | Share |
-|---|--:|--:|--:|--:|--:|
-| Demo corpus (synthetic, reproducible) | 12 | 288 | 33.9M | ≈13.5M | ≈40% |
-| Maintainer's real logs (30 days, 2026-06) | 114 | 4,663 | 472.4M | ≈117.7M | ≈25% |
-
-\* long-context tail + duplicate reads; formulas in [docs/methodology.md](docs/methodology.md).
-Demo numbers reproduce bit-for-bit via `node benchmarks/run.js` (deterministic seed + hash, checked in CI).
-No claim is made about *your* number — that's what `tokenforge analyze` is for.
+money (and rate-limit headroom) on **every request**. That's why **context
+habits, not prompt wording, dominate the bill.** Optimizing prompts is fixing the
+0.2%. TokenForge points you at the 95%.
 
 ## What it finds (one real month of logs)
 
@@ -167,6 +124,7 @@ Same work continues. ~1000× smaller starting context.
 
 | You want to… | Run | You get |
 |---|---|---|
+| Kick the tires with zero setup | `tokenforge demo` | the full report on built-in sample data |
 | See exactly where tokens went | `tokenforge analyze` | exact spend + ranked waste signals |
 | Find your expensive sessions | `tokenforge sessions` | sessions ranked by cost |
 | Dissect one session | `tokenforge audit <id\|latest>` | context-growth sparkline, rereads, biggest results |
@@ -183,6 +141,36 @@ flowchart LR
     AN -->|"found bloated memory"| CO["compress"]
     RU & DI & CO --> RE["re-run analyze<br/>watch the signals shrink"]
 ```
+
+## Install
+
+No build step. No dependencies to download. Pick one:
+
+```bash
+# Run directly from GitHub (recommended — nothing to install):
+npx github:ingridtoulotte/tokenforge analyze
+
+# Or clone and run:
+git clone https://github.com/ingridtoulotte/tokenforge && cd tokenforge
+node bin/tokenforge.js analyze
+
+# Or install the `tokenforge` command globally:
+npm i -g .          # from the cloned dir
+tokenforge analyze
+```
+
+Requirements: **Node.js ≥ 18** · Windows, macOS, Linux.
+
+## Measured results
+
+| Dataset | Sessions | Requests | Tokens analyzed | Waste flagged* | Share |
+|---|--:|--:|--:|--:|--:|
+| Demo corpus (synthetic, reproducible) | 12 | 288 | 33.9M | ≈13.5M | ≈40% |
+| Maintainer's real logs (30 days, 2026-06) | 114 | 4,663 | 472.4M | ≈117.7M | ≈25% |
+
+\* long-context tail + duplicate reads; formulas in [docs/methodology.md](docs/methodology.md).
+Demo numbers reproduce bit-for-bit via `node benchmarks/run.js` (deterministic seed + hash, checked in CI).
+No claim is made about *your* number — that's what `tokenforge analyze` is for.
 
 ## How much could you save?
 
@@ -203,22 +191,13 @@ On a Pro/Max subscription you don't pay per token — the recovery shows up as
 
 ## Why trust TokenForge?
 
-- ✓ **Local logs only** — reads `~/.claude/projects`, read-only
-- ✓ **Zero network access** — no uploads, no API calls, no telemetry, ever
-- ✓ **Zero dependencies** — the entire supply chain is this repo, auditable in one sitting
-- ✓ **Exact vs estimate, always labeled** — exact figures come from the API's own `usage` records; anything char-counted carries a `≈` and *under*-counts on purpose
-- ✓ **Deterministic benchmarks** — seeded synthetic corpus, same hash on every machine, verified in CI on 3 OS × 3 Node versions
-- ✓ **Methodology documented** — every formula in [docs/methodology.md](docs/methodology.md)
-- ✓ **No inflated claims** — no "save 80%!" banner; the number depends on your habits, so the tool measures *yours*
-
-## Why TokenForge exists
-
-Everyone optimizes prompts. But a prompt is typed once — your **context** is
-re-sent on every request, of every turn, of every session.
-
-Claude Code logs every one of those tokens, exactly. Almost nobody looks.
-
-TokenForge starts with measurement. Optimization follows from what you see.
+- ✅ **Local logs only** — reads `~/.claude/projects`, read-only.
+- ✅ **Zero network access** — no uploads, no API calls, no telemetry, ever.
+- ✅ **Zero dependencies** — the entire supply chain is this repo, auditable in one sitting.
+- ✅ **Exact vs estimate, always labeled** — exact figures come from the API's own `usage` records; anything char-counted carries a `≈` and *under*-counts on purpose.
+- ✅ **Deterministic benchmarks** — seeded synthetic corpus, same hash on every machine, verified in CI on 3 OS × 3 Node versions.
+- ✅ **Methodology documented** — every formula in [docs/methodology.md](docs/methodology.md).
+- ✅ **No inflated claims** — no "save 80%!" banner; the number depends on your habits, so the tool measures *yours*.
 
 ## How it compares
 
@@ -229,9 +208,44 @@ TokenForge starts with measurement. Optimization follows from what you see.
 | Prompt compressors | *"Can this prompt be shorter?"* (saves input tokens once) |
 | **TokenForge** | *"**Why** did I spend it, what's recoverable, and what do I change?"* — cross-session patterns + generated fixes |
 
-## Requirements
+## FAQ
 
-Node.js ≥ 18 · Windows, macOS, Linux · no install beyond the clone.
+**Does anything leave my machine?**
+No. TokenForge reads local files and prints to your terminal. Zero network calls — grep the source; there's no `fetch`, no `http`, no dependency that could add one.
+
+**I'm on a Pro/Max plan — I don't pay per token. Is this useful?**
+Yes. The dollar figures are *API-equivalent value* (what the same usage would cost on the API), and they map directly to **rate-limit pressure**. Cutting the long-context tail is the difference between hitting "approaching your limit" walls and not.
+
+**Are the dollar amounts exactly what I was billed?**
+The token counts are exact (straight from the API `usage` records in your logs). The dollars apply the public per-model price table in [`src/pricing.js`](src/pricing.js); anything char-counted is labeled `≈` and deliberately under-counts.
+
+**I don't use Claude Code / have no logs yet. Can I still see it?**
+Run `tokenforge demo` — it renders the full report on a built-in, deterministic synthetic corpus.
+
+**Is it safe to run on a work machine?**
+That's the design goal: zero dependencies and zero network, read-only access to your own logs, MIT-licensed, small enough to audit in one sitting.
+
+**Will it modify my files?**
+Only `compress` writes, and only the file you point it at — and it keeps a `.original.md` backup. Everything else is read-only.
+
+## Roadmap
+
+Highlights — full list in [ROADMAP.md](ROADMAP.md):
+
+- **v0.2** — npm publish (`npx tokenforge`), a Stop-hook `watch` that warns when a session crosses the long-context line, per-day spend timeline.
+- **v0.3** — opt-in A/B quality benchmark (tokens *and* task completion, the only honest way to publish "same task, fewer tokens"), `distill --auto`, subagent cost attribution.
+- **v1.0** — stable `--json` schema, custom-analyzer plugins, CSV/OpenTelemetry export for team dashboards.
+
+**Non-goals:** anything that uploads logs or phones home; lossy compression of conversation content. Local-first is the product.
+
+## Why TokenForge exists
+
+Everyone optimizes prompts. But a prompt is typed once — your **context** is
+re-sent on every request, of every turn, of every session.
+
+Claude Code logs every one of those tokens, exactly. Almost nobody looks.
+
+TokenForge starts with measurement. Optimization follows from what you see.
 
 ## Contributing
 
@@ -242,4 +256,14 @@ zero network, no unlabeled estimates. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT
+MIT © [Ingrid Toulotte](https://github.com/ingridtoulotte)
+
+---
+
+<div align="center">
+
+**Measure first. Then optimize what you can actually see.**
+
+If TokenForge showed you a number that surprised you, ⭐ the repo — it helps others find it.
+
+</div>

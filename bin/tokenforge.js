@@ -24,6 +24,7 @@ import { generateRules } from '../src/rules.js';
 import { distillSession } from '../src/distill.js';
 import { compressMarkdown } from '../src/mdcompress.js';
 import { costOf } from '../src/pricing.js';
+import { loadDemoSessions } from '../src/democorpus.js';
 
 const VERSION = '0.1.0';
 
@@ -33,6 +34,7 @@ usage: tokenforge <command> [options]
 
 commands:
   analyze              full report: exact spend + waste signals (default)
+  demo                 same report on a built-in synthetic corpus (no logs needed)
   sessions             most expensive sessions
   audit <id|latest>    deep-dive one session (context growth, rereads, ...)
   rules                turn retyped instructions into a CLAUDE.md block
@@ -70,7 +72,10 @@ function load(args) {
   const projects = findProjects(args.dir);
   if (!projects.length) {
     console.error(`no Claude Code session logs found in ${args.dir}`);
-    console.error('(is Claude Code installed? override with --dir <path>)');
+    console.error('');
+    console.error('  • see it work on sample data:  tokenforge demo');
+    console.error('  • point at a custom log dir:    tokenforge analyze --dir <path>');
+    console.error('  • is Claude Code installed?     logs live in ~/.claude/projects');
     process.exit(1);
   }
   const sinceTs = args.days > 0 ? Date.now() - args.days * 86_400_000 : 0;
@@ -99,6 +104,9 @@ function main() {
 
   if (cmd === 'compress') {
     return cmdCompress(args);
+  }
+  if (cmd === 'demo') {
+    return cmdDemo(args);
   }
 
   const { projects, sessions, sinceTs } = load(args);
@@ -203,6 +211,30 @@ function main() {
       console.log(HELP);
       process.exit(1);
   }
+}
+
+function cmdDemo(args) {
+  const sessions = loadDemoSessions();
+  const data = {
+    meta: {
+      sessions: sessions.length,
+      projects: 1,
+      days: 'synthetic demo corpus',
+      logDir: '(built-in, deterministic — run `analyze` for your own logs)',
+    },
+    spend: analyzeSpend(sessions),
+    context: analyzeContext(sessions),
+    rereads: analyzeRereads(sessions),
+    repeats: analyzeRepeats(sessions),
+    bigResults: analyzeBigResults(sessions),
+  };
+  if (args.json) return console.log(toJson(data));
+  console.log(renderAnalyze(data));
+  console.log(
+    dim(
+      '  this is sample data. run `tokenforge analyze` to see your own.\n',
+    ),
+  );
 }
 
 function cmdCompress(args) {

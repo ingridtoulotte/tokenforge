@@ -27,10 +27,12 @@ jobs:
           h2=$(node benchmarks/run.js | grep 'determinism hash')
           [ "$h1" = "$h2" ] || { echo "non-deterministic analyzers"; exit 1; }
           echo "$h1"
-      - name: cli smoke (help + compress)
+      - name: cli smoke (help + demo + compress)
         shell: bash
         run: |
           node bin/tokenforge.js --help > /dev/null
+          node bin/tokenforge.js demo --no-color | grep -q 'TOKENFORGE'
+          node bin/tokenforge.js demo --json | node -e 'JSON.parse(require("fs").readFileSync(0))'
           printf '# t\n\n\n- a\n- a\n' > /tmp/t.md
           node bin/tokenforge.js compress /tmp/t.md
           grep -c -- '- a' /tmp/t.compressed.md | grep -qx 1

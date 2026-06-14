@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="710" viewBox="0 0 780 710" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">
+  <style>
+    .t { fill:#c9d1d9; white-space:pre; }
+    .dim { fill:#6e7681; }
+    .cy { fill:#4dd0e1; }
+    .gn { fill:#3fb950; }
+    .yl { fill:#e3b341; }
+    .wt { fill:#f0f6fc; font-weight:700; }
+    .hd { fill:#4dd0e1; font-weight:700; }
+  </style>
+  <rect x="0" y="0" width="780" height="710" rx="10" fill="#0d1117"/>
+  <rect x="0" y="0" width="780" height="36" rx="10" fill="#161b22"/>
+  <rect x="0" y="26" width="780" height="10" fill="#161b22"/>
+  <circle cx="22" cy="18" r="6" fill="#ff5f56"/>
+  <circle cx="42" cy="18" r="6" fill="#ffbd2e"/>
+  <circle cx="62" cy="18" r="6" fill="#27c93f"/>
+  <text x="390" y="22" text-anchor="middle" class="dim">tokenforge demo</text>
+
+  <text class="t"><tspan x="24" y="64" class="hd">┌───────────────────────────────────────────────┐</tspan></text>
+  <text class="t"><tspan x="24" y="84" class="hd">│ TOKENFORGE ─ where your Claude Code tokens go │</tspan></text>
+  <text class="t"><tspan x="24" y="104" class="hd">└───────────────────────────────────────────────┘</tspan></text>
+  <text class="t"><tspan x="24" y="124" class="dim">  12 sessions · 1 project · synthetic demo corpus</tspan></text>
+
+  <text class="t"><tspan x="24" y="160" class="wt"> SPEND </tspan><tspan class="dim">(exact — from the usage records in your logs)</tspan></text>
+  <text class="t"><tspan x="24" y="184">  cache reads        32.4M  </tspan><tspan class="cy">████████████████████████</tspan><tspan>     </tspan><tspan class="wt">$12.00</tspan></text>
+  <text class="t"><tspan x="24" y="204">  cache writes        1.3M  </tspan><tspan class="cy">████████████············</tspan><tspan>      </tspan><tspan class="wt">$5.91</tspan></text>
+  <text class="t"><tspan x="24" y="224">  uncached input     67.9K  </tspan><tspan class="cy">█·······················</tspan><tspan>      </tspan><tspan class="wt">$0.25</tspan></text>
+  <text class="t"><tspan x="24" y="244">  output            171.6K  </tspan><tspan class="cy">██████··················</tspan><tspan>      </tspan><tspan class="wt">$3.22</tspan></text>
+  <text class="t"><tspan x="24" y="264" class="dim">  ─────────────── ────────                           ──────────</tspan></text>
+  <text class="t"><tspan x="24" y="284" class="wt">  total              33.9M                               $21.37</tspan></text>
+
+  <text class="t"><tspan x="24" y="320" class="wt"> WASTE SIGNALS </tspan><tspan class="dim">(≈ estimates — formulas in docs/methodology.md)</tspan></text>
+
+  <text class="t"><tspan x="24" y="352" class="wt">  1. Long-context tail        ≈ 13.1M tokens  </tspan><tspan class="dim">(≈ $4.83)</tspan></text>
+  <text class="t"><tspan x="24" y="372">     3 sessions kept working past 100K of context. Worst:</tspan></text>
+  <text class="t"><tspan x="24" y="392">       </tspan><tspan class="yl">▁▂▂▃▃▃▄▄▄▅▅▅▆▆▇▇████</tspan><tspan> peak 306K  </tspan><tspan class="dim">demo-1</tspan></text>
+  <text class="t"><tspan x="24" y="412" class="dim">     fix: /clear between tasks · /compact · distill handoffs</tspan></text>
+
+  <text class="t"><tspan x="24" y="444" class="wt">  2. Duplicate file reads     ≈ 405K tokens</tspan></text>
+  <text class="t"><tspan x="24" y="464">       10× </tspan><tspan>D:/demo/src/core.js</tspan><tspan class="dim">  ≈ 135K · session demo-0</tspan></text>
+  <text class="t"><tspan x="24" y="484" class="dim">     fix: the file is already in context after the first read.</tspan></text>
+
+  <text class="t"><tspan x="24" y="516" class="wt">  3. Instructions you keep retyping   </tspan><tspan class="dim">≈ 100 tokens</tspan></text>
+  <text class="t"><tspan x="24" y="536">        6× </tspan><tspan class="dim">"Always answer in French and run the test suite …"</tspan></text>
+  <text class="t"><tspan x="24" y="556" class="dim">     fix: run `tokenforge rules` → paste into CLAUDE.md once.</tspan></text>
+
+  <text class="t"><tspan x="24" y="592" class="wt">  4. Oversized tool results   30 results &gt; 5K tokens</tspan><tspan class="dim"> (≈ 450K)</tspan></text>
+  <text class="t"><tspan x="24" y="612">       15.0K  Read   </tspan><tspan class="dim">D:/demo/src/core.js</tspan></text>
+
+  <text class="t"><tspan x="24" y="652" class="gn">  exact = API-reported usage</tspan><tspan class="dim">  ·  ≈ = chars/4 (conservative)</tspan></text>
+  <text class="t"><tspan x="24" y="674" class="dim">  nothing left this machine — tokenforge reads local logs only.</tspan></text>
+</svg>
